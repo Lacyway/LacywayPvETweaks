@@ -1,5 +1,4 @@
 using System.Reflection;
-using SPTarkov.Common.Extensions;
 using SPTarkov.Common.Models.Logging;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.DI;
@@ -23,13 +22,13 @@ public sealed record ModData : IModMetadata
     public string Name { get; init; } = "Lacyway's PvE Tweaks";
     public string Author { get; init; } = "Lacyway";
     public List<string> Contributors { get; init; } = ["Lacyway"];
-    public SemanticVersioning.Version Version { get; init; } = new("1.3.2");
-    public SemanticVersioning.Range SptVersion { get; init; } = new(">=4.1.3");
+    public SemanticVersioning.Version Version { get; init; } = new("1.4.0");
+    public SemanticVersioning.Range SptVersion { get; init; } = new(">=5.0.0");
     public bool HasPrepatcher { get; init; }
     public List<string> Incompatibilities { get; init; }
     public Dictionary<string, SemanticVersioning.Range> ModDependencies { get; init; }
     public string Url { get; init; } = "https://github.com/Lacyway/LacywayPvETweaks";
-    public string License { get; init; } = "MIT";
+    public string License { get; init; } = "ARR";
 }
 
 [Injectable(TypePriority = OnLoadOrder.PostLoad)]
@@ -320,29 +319,31 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
         var quests = templateTable.Quests;
         var globals = localeTable.Global;
 
-        MongoId[] questsToClean = [
+        MongoId[] questsToClean =
+        [
             new("59ca2eb686f77445a80ed049"), // punisher pt. 6
             new("5c0bd01e86f7747cdd799e56"), // insomnia
             new("5d25bfd086f77442734d3007"), // surv path - zhivchik
-            new("5d25e29d86f7740a22516326") // surv path - eagle-owl
+            new("5d25e29d86f7740a22516326")  // surv path - eagle-owl
         ];
 
         List<QuestCondition> toClean = [];
-        var punisherPt6 = quests[questsToClean[0]];
-        toClean.AddRange(punisherPt6!.Conditions?.AvailableForFinish?
-            .Where(c => c.Counter?.Conditions?.Any(qc => qc.ConditionType == "Location") == true));
+        foreach (var questId in questsToClean)
+        {
+            if (!quests.TryGetValue(questId, out var quest) || quest is null)
+            {
+                logger.Debug($"Quest {questId} not found in templateTable.Quests");
+                continue;
+            }
 
-        var insomnia = quests[questsToClean[1]];
-        toClean.AddRange(insomnia.Conditions?.AvailableForFinish?
-            .Where(c => c.Counter?.Conditions?.Any(qc => qc.ConditionType == "Location") == true));
+            var matching = quest.Conditions?.AvailableForFinish?
+                .Where(c => c.Counter?.Conditions?.Any(qc => qc.ConditionType == "Location") == true);
 
-        var zhivchik = quests[questsToClean[2]];
-        toClean.AddRange(zhivchik.Conditions?.AvailableForFinish?
-            .Where(c => c.Counter?.Conditions?.Any(qc => qc.ConditionType == "Location") == true));
-
-        var eagleOwl = quests[questsToClean[3]];
-        toClean.AddRange(eagleOwl.Conditions?.AvailableForFinish?
-            .Where(c => c.Counter?.Conditions?.Any(qc => qc.ConditionType == "Location") == true));
+            if (matching is not null)
+            {
+                toClean.AddRange(matching);
+            }
+        }
 
         var removed = 0;
         foreach (var questCondition in toClean)
@@ -350,15 +351,25 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
             var result = questCondition.Counter?.Conditions?
                 .RemoveAll(c => c.ConditionType == "Location");
 
-            if (result != null)
+            if (result is > 0)
             {
-                removed++;
+                removed += result.Value;
             }
         }
 
-        logger.Debug($"Removed {removed} conditions, cleaning {toClean.Count} locales");
+        var localeIdsToClean = toClean
+            .Select(c => c.Id)
+            .Distinct()
+            .ToArray();
 
-        foreach ((var locale, var lazyLoadedValue) in globals)
+        logger.Debug($"Removed {removed} conditions, cleaning {localeIdsToClean.Length} locales");
+
+        if (localeIdsToClean.Length == 0)
+        {
+            return;
+        }
+
+        foreach (var (_, lazyLoadedValue) in globals)
         {
             lazyLoadedValue.AddTransformer(localeData =>
             {
@@ -367,12 +378,17 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
                     return localeData;
                 }
 
-                foreach (var locale in toClean.Select(c => c.Id))
+                foreach (var localeKey in localeIdsToClean)
                 {
-                    var index = localeData[locale].LastIndexOf(" (");
+                    if (!localeData.TryGetValue(localeKey, out var entry) || entry is null)
+                    {
+                        continue;
+                    }
+
+                    var index = entry.LastIndexOf(" (", StringComparison.Ordinal);
                     if (index > -1)
                     {
-                        localeData[locale] = localeData[locale][..index];
+                        localeData[localeKey] = entry[..index];
                     }
                 }
 
@@ -380,6 +396,7 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
             });
         }
     }
+
 
     /// <summary>
     /// Adds some new production recipes to the hideout
@@ -565,8 +582,10 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
 
         if (localesToClean.Count > 0)
         {
-            logger.Debug($"Cleaning up {localesToClean.Count} locales.");
-            foreach ((var locale, var lazyLoadedValue) in globals)
+            var uniqueLocalesToClean = localesToClean.Distinct().ToArray();
+            logger.Debug($"Cleaning up {uniqueLocalesToClean.Length} locales.");
+
+            foreach (var (_, lazyLoadedValue) in globals)
             {
                 lazyLoadedValue.AddTransformer(localeData =>
                 {
@@ -575,12 +594,17 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
                         return localeData;
                     }
 
-                    foreach (var locale in localesToClean)
+                    foreach (var localeKey in uniqueLocalesToClean)
                     {
-                        var index = localeData[locale].LastIndexOf(" (");
+                        if (!localeData.TryGetValue(localeKey, out var entry) || entry is null)
+                        {
+                            continue;
+                        }
+
+                        var index = entry.LastIndexOf(" (", StringComparison.Ordinal);
                         if (index > -1)
                         {
-                            localeData[locale] = localeData[locale][..index];
+                            localeData[localeKey] = entry[..index];
                         }
                     }
 
@@ -676,6 +700,7 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
             Value = 20,
             Counter = new()
             {
+                Id = new("6b30076dfa85627b47bdd84d"),
                 Conditions =
                 [
                     new()
@@ -705,6 +730,7 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
             Value = 20,
             Counter = new()
             {
+                Id = new("6b30076dfa85627b47bdd84e"),
                 Conditions =
                 [
                     new()
@@ -734,6 +760,7 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
             Value = 10,
             Counter = new()
             {
+                Id = new("6b30076dfa85627b47bdd84f"),
                 Conditions =
                 [
                     new()
@@ -760,6 +787,7 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
             Value = 10,
             Counter = new()
             {
+                Id = new("6b300756fa85627b47bdd84b"),
                 Conditions =
                 [
                     new()
@@ -827,6 +855,7 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
             OneSessionOnly = true,
             Counter = new()
             {
+                Id = new("6b30076dfa85627b47bdd850"),
                 Conditions =
                 [
                     new()
@@ -856,6 +885,7 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
             OneSessionOnly = true,
             Counter = new()
             {
+                Id = new("6b30076dfa85627b47bdd851"),
                 Conditions =
                 [
                     new()
@@ -885,6 +915,7 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
             OneSessionOnly = true,
             Counter = new()
             {
+                Id = new("6b30076dfa85627b47bdd852"),
                 Conditions =
                 [
                     new()
@@ -916,6 +947,7 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
             Value = 3,
             Counter = new()
             {
+                Id = new("6b30076dfa85627b47bdd853"),
                 Conditions =
                 [
                     new()
