@@ -22,7 +22,7 @@ public sealed record ModData : IModMetadata
     public string Name { get; init; } = "Lacyway's PvE Tweaks";
     public string Author { get; init; } = "Lacyway";
     public List<string> Contributors { get; init; } = ["Lacyway"];
-    public SemanticVersioning.Version Version { get; init; } = new("1.4.1");
+    public SemanticVersioning.Version Version { get; init; } = new("1.4.2");
     public SemanticVersioning.Range SptVersion { get; init; } = new(">=5.0.0");
     public bool HasPrepatcher { get; init; }
     public List<string> Incompatibilities { get; init; }
@@ -679,15 +679,15 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
     {
         MongoId[] refQuests = [
             new("68341eb25619c8e2a9031501"), // [0] To Great Heights! - Part 1 [PVE ZONE]
-            new("68341f6fe2e7ef70a3060a0a"), // [1] To Great Heights! - Part 2 [PVE ZONE]
-            new("6834202a186efa3c5b07f9a2"), // [2] To Great Heights! - Part 3 [PVE ZONE]
-            new("683421515619c8e2a9031511"), // [3] To Great Heights! - Part 4 [PVE ZONE]
-            new("68342265a8d674b5740b31f0"), // [4] To Great Heights! - Part 5 [PVE ZONE]
-            new("68342446a8d674b5740b31fc"), // [5] Against the Conscience - Part 2 [PVE ZONE]
-            new("69788d4e963f08d9140bce19"), // [6] Professional Fitness - Part 1 [PVE ZONE]
-            new("6978907718bd6d7cbd0e8b8e"), // [7] Professional Fitness - Part 2 [PVE ZONE]
-            new("697895277d31587eab080266"), // [8] To Great Heights! - Part 6 [PVE ZONE]
-            new("69789660b2187365e70bb94a")  // [9] Hold the Lead [PVE ZONE]
+        new("68341f6fe2e7ef70a3060a0a"), // [1] To Great Heights! - Part 2 [PVE ZONE]
+        new("6834202a186efa3c5b07f9a2"), // [2] To Great Heights! - Part 3 [PVE ZONE]
+        new("683421515619c8e2a9031511"), // [3] To Great Heights! - Part 4 [PVE ZONE]
+        new("68342265a8d674b5740b31f0"), // [4] To Great Heights! - Part 5 [PVE ZONE]
+        new("68342446a8d674b5740b31fc"), // [5] Against the Conscience - Part 2 [PVE ZONE]
+        new("69788d4e963f08d9140bce19"), // [6] Professional Fitness - Part 1 [PVE ZONE]
+        new("6978907718bd6d7cbd0e8b8e"), // [7] Professional Fitness - Part 2 [PVE ZONE]
+        new("697895277d31587eab080266"), // [8] To Great Heights! - Part 6 [PVE ZONE]
+        new("69789660b2187365e70bb94a")  // [9] Hold the Lead [PVE ZONE]
         ];
 
         var quests = templateTable.Quests;
@@ -701,8 +701,10 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
         part1.Conditions.AvailableForFinish.Add(new QuestCondition()
         {
             Id = new("68341eb25619c8e2a9031504"),
+            Index = 0,
             ConditionType = "CounterCreator",
             DynamicLocale = false,
+            VisibilityConditions = [],
             Type = "Elimination",
             Value = 20,
             Counter = new()
@@ -734,8 +736,10 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
         part2.Conditions.AvailableForFinish.Add(new QuestCondition()
         {
             Id = new("68341f6fe2e7ef70a3060a0d"),
+            Index = 0,
             ConditionType = "CounterCreator",
             DynamicLocale = false,
+            VisibilityConditions = [],
             Type = "Elimination",
             Value = 20,
             Counter = new()
@@ -767,8 +771,10 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
         part3.Conditions.AvailableForFinish.Add(new QuestCondition()
         {
             Id = new("662bb201589b7f21d7ab98fa"),
+            Index = 0,
             ConditionType = "CounterCreator",
             DynamicLocale = false,
+            VisibilityConditions = [],
             Type = "Elimination",
             Value = 10,
             Counter = new()
@@ -794,8 +800,10 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
         part3.Conditions.AvailableForFinish.Add(new QuestCondition()
         {
             Id = new("67ebc19b79b4cd1899cb20f7"),
+            Index = 1,
             ConditionType = "CounterCreator",
             DynamicLocale = false,
+            VisibilityConditions = [],
             Type = "Elimination",
             Value = 10,
             Counter = new()
@@ -828,8 +836,10 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
         part4.Conditions.AvailableForFinish.Add(new QuestCondition()
         {
             Id = new("683421515619c8e2a9031514"),
+            Index = 0,
             ConditionType = "HandoverItem",
             DynamicLocale = false,
+            VisibilityConditions = [],
             Value = 15,
             DogtagLevel = 40,
             OnlyFoundInRaid = true,
@@ -845,8 +855,10 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
         part4.Conditions.AvailableForFinish.Add(new QuestCondition()
         {
             Id = new("683421515619c8e2a9031515"),
+            Index = 1,
             ConditionType = "HandoverItem",
             DynamicLocale = false,
+            VisibilityConditions = [],
             Value = 15,
             DogtagLevel = 40,
             OnlyFoundInRaid = true,
@@ -868,8 +880,10 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
         part5.Conditions.AvailableForFinish.Add(new QuestCondition()
         {
             Id = new("662bb2c053b4c3d95e2e0753"),
+            Index = 0,
             ConditionType = "CounterCreator",
             DynamicLocale = false,
+            VisibilityConditions = [],
             Type = "Elimination",
             Value = 1,
             OneSessionOnly = true,
@@ -898,8 +912,10 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
         part5.Conditions.AvailableForFinish.Add(new QuestCondition()
         {
             Id = new("67e6b6e2727d4a1492fcfe1c"),
+            Index = 1,
             ConditionType = "CounterCreator",
             DynamicLocale = false,
+            VisibilityConditions = [],
             Type = "Elimination",
             Value = 1,
             OneSessionOnly = true,
@@ -928,8 +944,10 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
         part5.Conditions.AvailableForFinish.Add(new QuestCondition()
         {
             Id = new("68ebc2460d29c043fcbd49b9"),
+            Index = 2,
             ConditionType = "CounterCreator",
             DynamicLocale = false,
+            VisibilityConditions = [],
             Type = "Elimination",
             Value = 1,
             OneSessionOnly = true,
@@ -964,8 +982,10 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
         againstConscience2.Conditions.AvailableForFinish.Add(new QuestCondition()
         {
             Id = new("68342446a8d674b5740b3200"),
+            Index = 0,
             ConditionType = "CounterCreator",
             DynamicLocale = false,
+            VisibilityConditions = [],
             Type = "Elimination",
             Value = 3,
             Counter = new()
@@ -998,8 +1018,10 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
         profFit1.Conditions.AvailableForFinish.Add(new QuestCondition()
         {
             Id = new("69788d4e963f08d9140bce1c"),
+            Index = 0,
             ConditionType = "CounterCreator",
             DynamicLocale = false,
+            VisibilityConditions = [],
             Type = "Elimination",
             Value = 15,
             Counter = new()
@@ -1035,8 +1057,10 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
         part6.Conditions.AvailableForFinish.Add(new QuestCondition()
         {
             Id = new("6978a2bc18130b67d9156d7a"),
+            Index = 0,
             ConditionType = "CounterCreator",
             DynamicLocale = false,
+            VisibilityConditions = [],
             Type = "Elimination",
             Value = 25,
             Counter = new()
@@ -1064,6 +1088,56 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
         var holdTheLead = quests[refQuests[9]];
         holdTheLead.ArenaLocations?.Clear();
 
+        // Shared locale overrides for both per-quest Localization and Global locales
+        Dictionary<MongoId, Dictionary<string, string>> questLocales = new()
+        {
+            [refQuests[0]] = new() { ["68341eb25619c8e2a9031504"] = "Eliminate scavs on any location" },
+            [refQuests[1]] = new() { ["68341f6fe2e7ef70a3060a0d"] = "Eliminate PMCs on any location" },
+            [refQuests[2]] = new()
+            {
+                ["662bb201589b7f21d7ab98fa"] = "Eliminate USEC PMC operatives on any location",
+                ["67ebc19b79b4cd1899cb20f7"] = "Eliminate BEAR PMC operatives on any location"
+            },
+            [refQuests[3]] = new()
+            {
+                ["683421515619c8e2a9031514"] = "Hand over the found in raid BEAR PMC dogtag (Level 40+)",
+                ["683421515619c8e2a9031515"] = "Hand over the found in raid USEC PMC dogtag (Level 40+)"
+            },
+            [refQuests[4]] = new()
+            {
+                ["662bb2c053b4c3d95e2e0753"] = "Eliminate Knight in one raid",
+                ["67e6b6e2727d4a1492fcfe1c"] = "Eliminate Big Pipe in one raid",
+                ["68ebc2460d29c043fcbd49b9"] = "Eliminate Bird Eye in one raid"
+            },
+            [refQuests[5]] = new() { ["68342446a8d674b5740b3200"] = "Eliminate Partisan 3 times" },
+            [refQuests[6]] = new() { ["69788d4e963f08d9140bce1c"] = "Eliminate scavs on any location" },
+            [refQuests[8]] = new() { ["6978a2bc18130b67d9156d7a"] = "Eliminate PMCs on any location" }
+        };
+
+        // Update per-quest Localization dictionaries (used in SPT 5.0)
+        foreach (var (questId, entries) in questLocales)
+        {
+            var quest = quests[questId];
+            if (quest.Localization is null)
+            {
+                continue;
+            }
+
+            foreach (var locDict in quest.Localization.Values)
+            {
+                if (locDict is null)
+                {
+                    continue;
+                }
+
+                foreach (var (key, text) in entries)
+                {
+                    locDict[key] = text;
+                }
+            }
+        }
+
+        // Keep Global locale transformer in sync
         foreach ((var locale, var lazyLoadedValue) in globals)
         {
             lazyLoadedValue.AddTransformer(localeData =>
@@ -1073,26 +1147,13 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
                     return localeData;
                 }
 
-                // To Great Heights! - Part 1
-                localeData["68341eb25619c8e2a9031504"] = "Eliminate scavs on any location";
-                // To Great Heights! - Part 2
-                localeData["68341f6fe2e7ef70a3060a0d"] = "Eliminate PMCs on any location";
-                // To Great Heights! - Part 3
-                localeData["662bb201589b7f21d7ab98fa"] = "Eliminate USEC PMC operatives on any location";
-                localeData["67ebc19b79b4cd1899cb20f7"] = "Eliminate BEAR PMC operatives on any location";
-                // To Great Heights! - Part 4
-                localeData["683421515619c8e2a9031514"] = "Hand over the found in raid BEAR PMC dogtag (Level 40+)";
-                localeData["683421515619c8e2a9031515"] = "Hand over the found in raid USEC PMC dogtag (Level 40+)";
-                // To Great Heights! - Part 5
-                localeData["662bb2c053b4c3d95e2e0753"] = "Eliminate Knight in one raid";
-                localeData["67e6b6e2727d4a1492fcfe1c"] = "Eliminate Big Pipe in one raid";
-                localeData["68ebc2460d29c043fcbd49b9"] = "Eliminate Bird Eye in one raid";
-                // Against the Conscience - Part 2
-                localeData["68342446a8d674b5740b3200"] = "Eliminate Partisan 3 times";
-                // Professional Fitness - Part 1
-                localeData["69788d4e963f08d9140bce1c"] = "Eliminate scavs on any location";
-                // To Great Heights! - Part 6
-                localeData["6978a2bc18130b67d9156d7a"] = "Eliminate PMCs on any location";
+                foreach (var entries in questLocales.Values)
+                {
+                    foreach (var (key, text) in entries)
+                    {
+                        localeData[key] = text;
+                    }
+                }
 
                 return localeData;
             });
