@@ -1111,7 +1111,9 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
             },
             [refQuests[5]] = new() { ["68342446a8d674b5740b3200"] = "Eliminate Partisan 3 times" },
             [refQuests[6]] = new() { ["69788d4e963f08d9140bce1c"] = "Eliminate scavs on any location" },
-            [refQuests[8]] = new() { ["6978a2bc18130b67d9156d7a"] = "Eliminate PMCs on any location" }
+            [refQuests[7]] = new() { ["6978907718bd6d7cbd0e8b91"] = "Eliminate PMCs on any location" },
+            [refQuests[8]] = new() { ["6978a2bc18130b67d9156d7a"] = "Eliminate PMCs on any location" },
+            [refQuests[9]] = new() { ["69789660b2187365e70bb94d"] = "Eliminate PMCs on any location" }
         };
 
         // Update per-quest Localization dictionaries (used in SPT 5.0)
