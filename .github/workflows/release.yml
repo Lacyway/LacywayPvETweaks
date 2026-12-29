@@ -1,0 +1,71 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (e.g. 1.4.3)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Format version
+        id: meta
+        shell: pwsh
+        run: |
+          $version = "${{ inputs.version }}".Trim().TrimStart('v')
+          if ([string]::IsNullOrWhiteSpace($version)) {
+            throw "Version input cannot be empty."
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "tag=v$version" >> $env:GITHUB_OUTPUT
+          "title=Lacy's PvE Tweaks $version" >> $env:GITHUB_OUTPUT
+
+      - name: Build and package (Release)
+        shell: pwsh
+        run: |
+          dotnet build Code/LacyPvETweaks.csproj -c Release -p:SolutionDir="$env:GITHUB_WORKSPACE\"
+          if (-not (Test-Path "release/LacyPvETweaks.zip")) {
+            throw "Expected release/LacyPvETweaks.zip was not created by PostBuild."
+          }
+
+      - name: Create draft GitHub release
+        id: release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ steps.meta.outputs.tag }}" "release/LacyPvETweaks.zip" `
+            --draft `
+            --title "${{ steps.meta.outputs.title }}" `
+            --notes "<!-- Add changelog notes here -->"
+
+          $releaseId = gh release view "${{ steps.meta.outputs.tag }}" --json databaseId --jq ".databaseId"
+          if ([string]::IsNullOrWhiteSpace($releaseId)) {
+            throw "Failed to retrieve draft release ID."
+          }
+          "id=$releaseId" >> $env:GITHUB_OUTPUT
+
+      - name: VirusTotal Scan
+        uses: cssnr/virustotal-action@v2
+        with:
+          vt_api_key: ${{ secrets.VT_API_KEY }}
+          file_globs: release/LacyPvETweaks.zip
+          release_id: ${{ steps.release.outputs.id }}
+          update_release: true
+          release_heading: "### 🛡️ VirusTotal Scan Results"
