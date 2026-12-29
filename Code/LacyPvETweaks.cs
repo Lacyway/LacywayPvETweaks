@@ -22,7 +22,7 @@ public sealed record ModData : IModMetadata
     public string Name { get; init; } = "Lacyway's PvE Tweaks";
     public string Author { get; init; } = "Lacyway";
     public List<string> Contributors { get; init; } = ["Lacyway"];
-    public SemanticVersioning.Version Version { get; init; } = new("1.4.0");
+    public SemanticVersioning.Version Version { get; init; } = new("1.4.1");
     public SemanticVersioning.Range SptVersion { get; init; } = new(">=5.0.0");
     public bool HasPrepatcher { get; init; }
     public List<string> Incompatibilities { get; init; }
@@ -678,18 +678,25 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
     private void EditRef()
     {
         MongoId[] refQuests = [
-            new("68341eb25619c8e2a9031501"),
-            new("68341f6fe2e7ef70a3060a0a"),
-            new("6834202a186efa3c5b07f9a2"),
-            new("683421515619c8e2a9031511"),
-            new("68342265a8d674b5740b31f0"),
-            new("68342446a8d674b5740b31fc")
+            new("68341eb25619c8e2a9031501"), // [0] To Great Heights! - Part 1 [PVE ZONE]
+            new("68341f6fe2e7ef70a3060a0a"), // [1] To Great Heights! - Part 2 [PVE ZONE]
+            new("6834202a186efa3c5b07f9a2"), // [2] To Great Heights! - Part 3 [PVE ZONE]
+            new("683421515619c8e2a9031511"), // [3] To Great Heights! - Part 4 [PVE ZONE]
+            new("68342265a8d674b5740b31f0"), // [4] To Great Heights! - Part 5 [PVE ZONE]
+            new("68342446a8d674b5740b31fc"), // [5] Against the Conscience - Part 2 [PVE ZONE]
+            new("69788d4e963f08d9140bce19"), // [6] Professional Fitness - Part 1 [PVE ZONE]
+            new("6978907718bd6d7cbd0e8b8e"), // [7] Professional Fitness - Part 2 [PVE ZONE]
+            new("697895277d31587eab080266"), // [8] To Great Heights! - Part 6 [PVE ZONE]
+            new("69789660b2187365e70bb94a")  // [9] Hold the Lead [PVE ZONE]
         ];
 
         var quests = templateTable.Quests;
         var globals = localeTable.Global;
 
+        // To Great Heights! - Part 1 (replaces winning 1 Arena match)
         var part1 = quests[refQuests[0]];
+        part1.ArenaLocations?.Clear();
+        part1.GameModes?.Clear();
         part1.Conditions.AvailableForFinish!.Clear();
         part1.Conditions.AvailableForFinish.Add(new QuestCondition()
         {
@@ -704,22 +711,25 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
                 Conditions =
                 [
                     new()
+                {
+                    ConditionType = "Kills",
+                    CompareMethod = ">=",
+                    Distance = new()
                     {
-                        ConditionType = "Kills",
-                        CompareMethod = ">=",
-                        Distance = new()
-                        {
-                            CompareMethod = ">="
-                        },
-                        Id = new("67ee87fa75a5d18861fe8f88"),
-                        Target = new(null, "Savage"),
-                        Value = 1
-                    }
+                        CompareMethod = ">="
+                    },
+                    Id = new("67ee87fa75a5d18861fe8f88"),
+                    Target = new(null, "Savage"),
+                    Value = 1
+                }
                 ]
             }
         });
 
+        // To Great Heights! - Part 2 (replaces winning 1 TeamFight/BlastGang/CheckPoint match)
         var part2 = quests[refQuests[1]];
+        part2.ArenaLocations?.Clear();
+        part2.GameModes?.Clear();
         part2.Conditions.AvailableForFinish!.Clear();
         part2.Conditions.AvailableForFinish.Add(new QuestCondition()
         {
@@ -734,22 +744,25 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
                 Conditions =
                 [
                     new()
+                {
+                    ConditionType = "Kills",
+                    CompareMethod = ">=",
+                    Distance = new()
                     {
-                        ConditionType = "Kills",
-                        CompareMethod = ">=",
-                        Distance = new()
-                        {
-                            CompareMethod = ">="
-                        },
-                        Id = new("655e483da3ee7d4c56241e17"),
-                        Target = new(null, "AnyPmc"),
-                        Value = 1
-                    }
+                        CompareMethod = ">="
+                    },
+                    Id = new("655e483da3ee7d4c56241e17"),
+                    Target = new(null, "AnyPmc"),
+                    Value = 1
+                }
                 ]
             }
         });
 
+        // To Great Heights! - Part 3 (replaces winning 2 matches placing <=3 in team)
         var part3 = quests[refQuests[2]];
+        part3.ArenaLocations?.Clear();
+        part3.GameModes?.Clear();
         part3.Conditions.AvailableForFinish!.Clear();
         part3.Conditions.AvailableForFinish.Add(new QuestCondition()
         {
@@ -764,17 +777,17 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
                 Conditions =
                 [
                     new()
+                {
+                    ConditionType = "Kills",
+                    CompareMethod = ">=",
+                    Distance = new()
                     {
-                        ConditionType = "Kills",
-                        CompareMethod = ">=",
-                        Distance = new()
-                        {
-                            CompareMethod = ">="
-                        },
-                        Id = new("68ebbdf496bacde419279d25"),
-                        Target = new(null, "Usec"),
-                        Value = 1
-                    }
+                        CompareMethod = ">="
+                    },
+                    Id = new("68ebbdf496bacde419279d25"),
+                    Target = new(null, "Usec"),
+                    Value = 1
+                }
                 ]
             }
         });
@@ -791,22 +804,26 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
                 Conditions =
                 [
                     new()
+                {
+                    ConditionType = "Kills",
+                    CompareMethod = ">=",
+                    Distance = new()
                     {
-                        ConditionType = "Kills",
-                        CompareMethod = ">=",
-                        Distance = new()
-                        {
-                            CompareMethod = ">="
-                        },
-                        Id = new("67ebc19b79b4cd1899cb20f7"),
-                        Target = new(null, "Bear"),
-                        Value = 1
-                    }
+                        CompareMethod = ">="
+                    },
+                    Id = new("67ebc19b79b4cd1899cb20f8"), // distinct from outer condition ID
+                    Target = new(null, "Bear"),
+                    Value = 1
+                }
                 ]
             }
         });
 
+        // To Great Heights! - Part 4 (replaces winning 3 Arena matches + fail on 4 losses)
         var part4 = quests[refQuests[3]];
+        part4.ArenaLocations?.Clear();
+        part4.GameModes?.Clear();
+        part4.Conditions.Fail?.Clear(); // removes vanilla Arena loss fail condition (683421515619c8e2a903151b)
         part4.Conditions.AvailableForFinish!.Clear();
         part4.Conditions.AvailableForFinish.Add(new QuestCondition()
         {
@@ -821,8 +838,8 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
             Target = new(
             [
                 ItemTpl.BARTER_DOGTAG_BEAR, ItemTpl.BARTER_DOGTAG_BEAR_EOD, ItemTpl.BARTER_DOGTAG_BEAR_PRESTIGE_1,
-                ItemTpl.BARTER_DOGTAG_BEAR_PRESTIGE_2, ItemTpl.BARTER_DOGTAG_BEAR_PRESTIGE_3, ItemTpl.BARTER_DOGTAG_BEAR_PRESTIGE_4,
-                ItemTpl.BARTER_DOGTAG_BEAR_TUE
+            ItemTpl.BARTER_DOGTAG_BEAR_PRESTIGE_2, ItemTpl.BARTER_DOGTAG_BEAR_PRESTIGE_3, ItemTpl.BARTER_DOGTAG_BEAR_PRESTIGE_4,
+            ItemTpl.BARTER_DOGTAG_BEAR_TUE
             ], null)
         });
         part4.Conditions.AvailableForFinish.Add(new QuestCondition()
@@ -838,12 +855,15 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
             Target = new(
             [
                 ItemTpl.BARTER_DOGTAG_USEC, ItemTpl.BARTER_DOGTAG_USEC_EOD, ItemTpl.BARTER_DOGTAG_USEC_PRESTIGE_1,
-                ItemTpl.BARTER_DOGTAG_USEC_PRESTIGE_2, ItemTpl.BARTER_DOGTAG_USEC_PRESTIGE_3, ItemTpl.BARTER_DOGTAG_USEC_PRESTIGE_4,
-                ItemTpl.BARTER_DOGTAG_USEC_TUE
+            ItemTpl.BARTER_DOGTAG_USEC_PRESTIGE_2, ItemTpl.BARTER_DOGTAG_USEC_PRESTIGE_3, ItemTpl.BARTER_DOGTAG_USEC_PRESTIGE_4,
+            ItemTpl.BARTER_DOGTAG_USEC_TUE
             ], null)
         });
 
+        // To Great Heights! - Part 5 (replaces winning 1 match placing <=2 in team)
         var part5 = quests[refQuests[4]];
+        part5.ArenaLocations?.Clear();
+        part5.GameModes?.Clear();
         part5.Conditions.AvailableForFinish!.Clear();
         part5.Conditions.AvailableForFinish.Add(new QuestCondition()
         {
@@ -859,19 +879,19 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
                 Conditions =
                 [
                     new()
+                {
+                    ConditionType = "Kills",
+                    CompareMethod = ">=",
+                    Distance = new()
                     {
-                        ConditionType = "Kills",
-                        CompareMethod = ">=",
-                        Distance = new()
-                        {
-                            CompareMethod = ">="
-                        },
-                        Id = new("68ebc1df1075f80e50e79cdb"),
-                        SavageRole = ["bossKnight"],
-                        Target = new(null, "Savage"),
-                        Value = 1,
-                        ResetOnSessionEnd = true
-                    }
+                        CompareMethod = ">="
+                    },
+                    Id = new("68ebc1df1075f80e50e79cdb"),
+                    SavageRole = ["bossKnight"],
+                    Target = new(null, "Savage"),
+                    Value = 1,
+                    ResetOnSessionEnd = true
+                }
                 ]
             }
         });
@@ -889,19 +909,19 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
                 Conditions =
                 [
                     new()
+                {
+                    ConditionType = "Kills",
+                    CompareMethod = ">=",
+                    Distance = new()
                     {
-                        ConditionType = "Kills",
-                        CompareMethod = ">=",
-                        Distance = new()
-                        {
-                            CompareMethod = ">="
-                        },
-                        Id = new("68ebc226ed17d544f9264fc8"),
-                        SavageRole = ["followerBigPipe"],
-                        Target = new(null, "Savage"),
-                        Value = 1,
-                        ResetOnSessionEnd = true
-                    }
+                        CompareMethod = ">="
+                    },
+                    Id = new("68ebc226ed17d544f9264fc8"),
+                    SavageRole = ["followerBigPipe"],
+                    Target = new(null, "Savage"),
+                    Value = 1,
+                    ResetOnSessionEnd = true
+                }
                 ]
             }
         });
@@ -919,26 +939,29 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
                 Conditions =
                 [
                     new()
+                {
+                    ConditionType = "Kills",
+                    CompareMethod = ">=",
+                    Distance = new()
                     {
-                        ConditionType = "Kills",
-                        CompareMethod = ">=",
-                        Distance = new()
-                        {
-                            CompareMethod = ">="
-                        },
-                        Id = new("68ebc2492a2f82eace148352"),
-                        SavageRole = ["followerBirdEye"],
-                        Target = new(null, "Savage"),
-                        Value = 1,
-                        ResetOnSessionEnd = true
-                    }
+                        CompareMethod = ">="
+                    },
+                    Id = new("68ebc2492a2f82eace148352"),
+                    SavageRole = ["followerBirdEye"],
+                    Target = new(null, "Savage"),
+                    Value = 1,
+                    ResetOnSessionEnd = true
+                }
                 ]
             }
         });
 
-        var part6 = quests[refQuests[5]];
-        part6.Conditions.AvailableForFinish!.Clear();
-        part6.Conditions.AvailableForFinish.Add(new QuestCondition()
+        // Against the Conscience - Part 2 (replaces 100 kills in Arena)
+        var againstConscience2 = quests[refQuests[5]];
+        againstConscience2.ArenaLocations?.Clear();
+        againstConscience2.GameModes?.Clear();
+        againstConscience2.Conditions.AvailableForFinish!.Clear();
+        againstConscience2.Conditions.AvailableForFinish.Add(new QuestCondition()
         {
             Id = new("68342446a8d674b5740b3200"),
             ConditionType = "CounterCreator",
@@ -951,21 +974,95 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
                 Conditions =
                 [
                     new()
+                {
+                    ConditionType = "Kills",
+                    CompareMethod = ">=",
+                    Distance = new()
                     {
-                        ConditionType = "Kills",
-                        CompareMethod = ">=",
-                        Distance = new()
-                        {
-                            CompareMethod = ">="
-                        },
-                        Id = new("663b9bde92a93ce2d8b0b835"),
-                        SavageRole = ["bossPartisan"],
-                        Target = new(null, "Savage"),
-                        Value = 1
-                    }
+                        CompareMethod = ">="
+                    },
+                    Id = new("663b9bde92a93ce2d8b0b835"),
+                    SavageRole = ["bossPartisan"],
+                    Target = new(null, "Savage"),
+                    Value = 1
+                }
                 ]
             }
         });
+
+        // Professional Fitness - Part 1 (replaces ArenaGameMode CheckPoint/LastHero objective)
+        var profFit1 = quests[refQuests[6]];
+        profFit1.ArenaLocations?.Clear();
+        profFit1.GameModes?.Clear();
+        profFit1.Conditions.AvailableForFinish!.Clear();
+        profFit1.Conditions.AvailableForFinish.Add(new QuestCondition()
+        {
+            Id = new("69788d4e963f08d9140bce1c"),
+            ConditionType = "CounterCreator",
+            DynamicLocale = false,
+            Type = "Elimination",
+            Value = 15,
+            Counter = new()
+            {
+                Id = new("6b30076dfa85627b47bdd854"),
+                Conditions =
+                [
+                    new()
+                {
+                    ConditionType = "Kills",
+                    CompareMethod = ">=",
+                    Distance = new()
+                    {
+                        CompareMethod = ">="
+                    },
+                    Id = new("69788c7c03d90109c450897c"),
+                    Target = new(null, "Savage"),
+                    Value = 1
+                }
+                ]
+            }
+        });
+
+        // Professional Fitness - Part 2 (already Kill 20 AnyPmc)
+        var profFit2 = quests[refQuests[7]];
+        profFit2.ArenaLocations?.Clear();
+
+        // To Great Heights! - Part 6 (replaces winning 2 Arena matches)
+        var part6 = quests[refQuests[8]];
+        part6.ArenaLocations?.Clear();
+        part6.GameModes?.Clear();
+        part6.Conditions.AvailableForFinish!.Clear();
+        part6.Conditions.AvailableForFinish.Add(new QuestCondition()
+        {
+            Id = new("6978a2bc18130b67d9156d7a"),
+            ConditionType = "CounterCreator",
+            DynamicLocale = false,
+            Type = "Elimination",
+            Value = 25,
+            Counter = new()
+            {
+                Id = new("6b30076dfa85627b47bdd855"),
+                Conditions =
+                [
+                    new()
+                {
+                    ConditionType = "Kills",
+                    CompareMethod = ">=",
+                    Distance = new()
+                    {
+                        CompareMethod = ">="
+                    },
+                    Id = new("6978a2cbad936697b20fd515"),
+                    Target = new(null, "AnyPmc"),
+                    Value = 1
+                }
+                ]
+            }
+        });
+
+        // Hold the Lead (already Kill 75 AnyPmc)
+        var holdTheLead = quests[refQuests[9]];
+        holdTheLead.ArenaLocations?.Clear();
 
         foreach ((var locale, var lazyLoadedValue) in globals)
         {
@@ -976,22 +1073,26 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
                     return localeData;
                 }
 
-                // part1
+                // To Great Heights! - Part 1
                 localeData["68341eb25619c8e2a9031504"] = "Eliminate scavs on any location";
-                // part2
+                // To Great Heights! - Part 2
                 localeData["68341f6fe2e7ef70a3060a0d"] = "Eliminate PMCs on any location";
-                // part3
+                // To Great Heights! - Part 3
                 localeData["662bb201589b7f21d7ab98fa"] = "Eliminate USEC PMC operatives on any location";
                 localeData["67ebc19b79b4cd1899cb20f7"] = "Eliminate BEAR PMC operatives on any location";
-                // part4
+                // To Great Heights! - Part 4
                 localeData["683421515619c8e2a9031514"] = "Hand over the found in raid BEAR PMC dogtag (Level 40+)";
                 localeData["683421515619c8e2a9031515"] = "Hand over the found in raid USEC PMC dogtag (Level 40+)";
-                // part5
+                // To Great Heights! - Part 5
                 localeData["662bb2c053b4c3d95e2e0753"] = "Eliminate Knight in one raid";
                 localeData["67e6b6e2727d4a1492fcfe1c"] = "Eliminate Big Pipe in one raid";
                 localeData["68ebc2460d29c043fcbd49b9"] = "Eliminate Bird Eye in one raid";
-                // part6
+                // Against the Conscience - Part 2
                 localeData["68342446a8d674b5740b3200"] = "Eliminate Partisan 3 times";
+                // Professional Fitness - Part 1
+                localeData["69788d4e963f08d9140bce1c"] = "Eliminate scavs on any location";
+                // To Great Heights! - Part 6
+                localeData["6978a2bc18130b67d9156d7a"] = "Eliminate PMCs on any location";
 
                 return localeData;
             });
