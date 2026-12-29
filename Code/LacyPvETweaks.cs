@@ -22,7 +22,7 @@ public sealed record ModData : IModMetadata
     public string Name { get; init; } = "Lacyway's PvE Tweaks";
     public string Author { get; init; } = "Lacyway";
     public List<string> Contributors { get; init; } = ["Lacyway"];
-    public SemanticVersioning.Version Version { get; init; } = new("1.4.2");
+    public SemanticVersioning.Version Version { get; init; } = new("1.4.3");
     public SemanticVersioning.Range SptVersion { get; init; } = new(">=5.0.0");
     public bool HasPrepatcher { get; init; }
     public List<string> Incompatibilities { get; init; }
@@ -148,7 +148,7 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
     {
         var items = templateTable.Items;
 
-        const float heatByShot = 2.17f;
+        const float heatByShot = 1.4f;
         const float gunFactor = 0.98f;
         const float heatSp5 = 1.273f;
         const float heatSpt6 = 1.34f;
@@ -165,8 +165,8 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
 
         if (items.TryGetValue(vss, out var vssTemplate))
         {
-            vssTemplate.Properties!.HeatFactorByShot = heatByShot;
-            vssTemplate.Properties!.HeatFactorGun = gunFactor;
+            vssTemplate.Properties.HeatFactorByShot = heatByShot;
+            vssTemplate.Properties.HeatFactorGun = gunFactor;
         }
         else
         {
@@ -175,8 +175,8 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
 
         if (items.TryGetValue(val, out var valTemplate))
         {
-            valTemplate.Properties!.HeatFactorByShot = heatByShot;
-            valTemplate.Properties!.HeatFactorGun = gunFactor;
+            valTemplate.Properties.HeatFactorByShot = heatByShot;
+            valTemplate.Properties.HeatFactorGun = gunFactor;
         }
         else
         {
@@ -185,7 +185,7 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
 
         if (items.TryGetValue(sp5, out var sp5Template))
         {
-            sp5Template.Properties!.HeatFactor = heatSp5;
+            sp5Template.Properties.HeatFactor = heatSp5;
         }
         else
         {
@@ -194,7 +194,7 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
 
         if (items.TryGetValue(sp6, out var sp6Template))
         {
-            sp6Template.Properties!.HeatFactor = heatSpt6;
+            sp6Template.Properties.HeatFactor = heatSpt6;
         }
         else
         {
@@ -203,7 +203,7 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
 
         if (items.TryGetValue(pub9, out var pub9Template))
         {
-            pub9Template.Properties!.HeatFactor = heatPub9;
+            pub9Template.Properties.HeatFactor = heatPub9;
         }
         else
         {
@@ -212,7 +212,7 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
 
         if (items.TryGetValue(spp, out var sppTemplate))
         {
-            sppTemplate.Properties!.HeatFactor = heatSpp;
+            sppTemplate.Properties.HeatFactor = heatSpp;
         }
         else
         {
@@ -234,13 +234,13 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
         }
 
         var labyrinth = customizations
-            .Where(c => c.SystemName!.EndsWith("_Labyrinth"));
+            .Where(c => c.SystemName.EndsWith("_Labyrinth"));
         var labyrinthIds = labyrinth
-            .Select(c => c.Conditions![0].Id);
+            .Select(c => c.Conditions[0].Id);
 
         foreach (var customization in labyrinth)
         {
-            var condition = customization.Conditions![0];
+            var condition = customization.Conditions[0];
             condition.ConditionType = "Quest";
             condition.AvailableAfter = 0;
             condition.Dispersion = 0;
@@ -250,13 +250,13 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
         }
 
         var kindergarten = customizations
-            .Where(c => c.SystemName!.EndsWith("_Kindergarten"));
+            .Where(c => c.SystemName.EndsWith("_Kindergarten"));
         var kindergartensId = kindergarten
-            .Select(c => c.Conditions![0].Id);
+            .Select(c => c.Conditions[0].Id);
 
         foreach (var customization in kindergarten)
         {
-            var condition = customization.Conditions![0];
+            var condition = customization.Conditions[0];
             condition.ConditionType = "Level";
             condition.AvailableAfter = 0;
             condition.Dispersion = 0;
@@ -300,10 +300,10 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
         if (extract != null)
         {
             logger.Debug("Found exfil");
-            extract.MinTime = 300;
-            extract.MinTimePVE = 300;
-            extract.MaxTime = 0;
-            extract.MaxTimePVE = 0;
+            extract.MinTime = 300d;
+            extract.MinTimePVE = 300d;
+            extract.MaxTime = 0d;
+            extract.MaxTimePVE = 0d;
             extract.ExfiltrationType = ExfiltrationType.Individual;
             return;
         }
@@ -328,6 +328,7 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
         ];
 
         List<QuestCondition> toClean = [];
+        Dictionary<MongoId, Quest> questsMap = [];
         foreach (var questId in questsToClean)
         {
             if (!quests.TryGetValue(questId, out var quest) || quest is null)
@@ -337,11 +338,13 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
             }
 
             var matching = quest.Conditions?.AvailableForFinish?
-                .Where(c => c.Counter?.Conditions?.Any(qc => qc.ConditionType == "Location") == true);
+                .Where(c => c.Counter?.Conditions?.Any(qc => qc.ConditionType == "Location") == true)
+                .ToList();
 
-            if (matching is not null)
+            if (matching != null && matching.Count > 0)
             {
                 toClean.AddRange(matching);
+                questsMap[questId] = quest;
             }
         }
 
@@ -369,6 +372,51 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
             return;
         }
 
+        // Explicit overrides for quests whose text no longer uses " (...)"
+        Dictionary<MongoId, string> explicitOverrides = new()
+        {
+            [new("59ca2fba86f77445e4732b25")] = "Eliminate PMC operatives with the specified weapons",
+            [new("5c1242fa86f7742aa04fed52")] = "Eliminate any target during 21:00-06:00"
+        };
+
+        // Update per-quest Localization dictionaries
+        foreach (var quest in questsMap.Values)
+        {
+            if (quest.Localization is null)
+            {
+                continue;
+            }
+
+            foreach (var locDict in quest.Localization.Values)
+            {
+                if (locDict is null)
+                {
+                    continue;
+                }
+
+                foreach (var localeKey in localeIdsToClean)
+                {
+                    if (explicitOverrides.TryGetValue(localeKey, out var overrideText))
+                    {
+                        locDict[localeKey] = overrideText;
+                        continue;
+                    }
+
+                    if (!locDict.TryGetValue(localeKey, out var entry) || entry is null)
+                    {
+                        continue;
+                    }
+
+                    var index = entry.LastIndexOf(" (", StringComparison.Ordinal);
+                    if (index > -1)
+                    {
+                        locDict[localeKey] = entry[..index];
+                    }
+                }
+            }
+        }
+
+        // Keep Global locale transformer in sync
         foreach (var (_, lazyLoadedValue) in globals)
         {
             lazyLoadedValue.AddTransformer(localeData =>
@@ -380,6 +428,12 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
 
                 foreach (var localeKey in localeIdsToClean)
                 {
+                    if (explicitOverrides.TryGetValue(localeKey, out var overrideText))
+                    {
+                        localeData[localeKey] = overrideText;
+                        continue;
+                    }
+
                     if (!localeData.TryGetValue(localeKey, out var entry) || entry is null)
                     {
                         continue;
@@ -451,13 +505,6 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
     private void EditQuests()
     {
         var quests = templateTable.Quests;
-        var testDrivePt2 = quests["63a5cf262964a7488f5243ce"];
-        var testDrivePt2Cond = testDrivePt2.Conditions.AvailableForFinish?.FirstOrDefault();
-        if (testDrivePt2Cond != null)
-        {
-            testDrivePt2Cond.Value = 5;
-        }
-
         var testDrivePt3 = quests["64f5deac39e45b527a7c4232"];
         var testDrivePt3Cond = testDrivePt3.Conditions.AvailableForFinish?.FirstOrDefault();
         if (testDrivePt3Cond != null)
@@ -512,7 +559,7 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
         var transitQuests = quests
             .Where(q => q.Value?.Conditions?.AvailableForFinish?
                 .Any(cond => cond?.Counter?.Conditions?
-                .Any(y => (y?.Status?.Count ?? 0) == 1 && y!.Status!.Contains("Transit")) == true) == true
+                .Any(y => (y?.Status?.Count ?? 0) == 1 && y.Status.Contains("Transit")) == true) == true
             ).ToArray();
 
         var localesToClean = new List<MongoId>();
@@ -547,9 +594,9 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
                 if (condition.OneSessionOnly.GetValueOrDefault())
                 {
                     logger.Debug("Condition should be cleaned");
-                    localesToClean.AddRange(quest.Conditions!.AvailableForFinish!.Select(x => x.Id));
+                    localesToClean.AddRange(quest.Conditions.AvailableForFinish.Select(x => x.Id));
                 }
-                quest.Conditions!.AvailableForFinish!.Remove(condition);
+                quest.Conditions.AvailableForFinish.Remove(condition);
             }
 
             var childConditions = quest.Conditions?.AvailableForFinish?
@@ -585,6 +632,38 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
             var uniqueLocalesToClean = localesToClean.Distinct().ToArray();
             logger.Debug($"Cleaning up {uniqueLocalesToClean.Length} locales.");
 
+            // Update per-quest Localization dictionaries
+            foreach (var (_, quest) in transitQuests)
+            {
+                if (quest?.Localization is null)
+                {
+                    continue;
+                }
+
+                foreach (var locDict in quest.Localization.Values)
+                {
+                    if (locDict is null)
+                    {
+                        continue;
+                    }
+
+                    foreach (var localeKey in uniqueLocalesToClean)
+                    {
+                        if (!locDict.TryGetValue(localeKey, out var entry) || entry is null)
+                        {
+                            continue;
+                        }
+
+                        var index = entry.LastIndexOf(" (", StringComparison.Ordinal);
+                        if (index > -1)
+                        {
+                            locDict[localeKey] = entry[..index];
+                        }
+                    }
+                }
+            }
+
+            // Keep Global locale transformer in sync
             foreach (var (_, lazyLoadedValue) in globals)
             {
                 lazyLoadedValue.AddTransformer(localeData =>
@@ -697,7 +776,7 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
         var part1 = quests[refQuests[0]];
         part1.ArenaLocations?.Clear();
         part1.GameModes?.Clear();
-        part1.Conditions.AvailableForFinish!.Clear();
+        part1.Conditions.AvailableForFinish.Clear();
         part1.Conditions.AvailableForFinish.Add(new QuestCondition()
         {
             Id = new("68341eb25619c8e2a9031504"),
@@ -732,7 +811,7 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
         var part2 = quests[refQuests[1]];
         part2.ArenaLocations?.Clear();
         part2.GameModes?.Clear();
-        part2.Conditions.AvailableForFinish!.Clear();
+        part2.Conditions.AvailableForFinish.Clear();
         part2.Conditions.AvailableForFinish.Add(new QuestCondition()
         {
             Id = new("68341f6fe2e7ef70a3060a0d"),
@@ -767,7 +846,7 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
         var part3 = quests[refQuests[2]];
         part3.ArenaLocations?.Clear();
         part3.GameModes?.Clear();
-        part3.Conditions.AvailableForFinish!.Clear();
+        part3.Conditions.AvailableForFinish.Clear();
         part3.Conditions.AvailableForFinish.Add(new QuestCondition()
         {
             Id = new("662bb201589b7f21d7ab98fa"),
@@ -832,7 +911,7 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
         part4.ArenaLocations?.Clear();
         part4.GameModes?.Clear();
         part4.Conditions.Fail?.Clear(); // removes vanilla Arena loss fail condition (683421515619c8e2a903151b)
-        part4.Conditions.AvailableForFinish!.Clear();
+        part4.Conditions.AvailableForFinish.Clear();
         part4.Conditions.AvailableForFinish.Add(new QuestCondition()
         {
             Id = new("683421515619c8e2a9031514"),
@@ -876,7 +955,7 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
         var part5 = quests[refQuests[4]];
         part5.ArenaLocations?.Clear();
         part5.GameModes?.Clear();
-        part5.Conditions.AvailableForFinish!.Clear();
+        part5.Conditions.AvailableForFinish.Clear();
         part5.Conditions.AvailableForFinish.Add(new QuestCondition()
         {
             Id = new("662bb2c053b4c3d95e2e0753"),
@@ -978,7 +1057,7 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
         var againstConscience2 = quests[refQuests[5]];
         againstConscience2.ArenaLocations?.Clear();
         againstConscience2.GameModes?.Clear();
-        againstConscience2.Conditions.AvailableForFinish!.Clear();
+        againstConscience2.Conditions.AvailableForFinish.Clear();
         againstConscience2.Conditions.AvailableForFinish.Add(new QuestCondition()
         {
             Id = new("68342446a8d674b5740b3200"),
@@ -1014,7 +1093,7 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
         var profFit1 = quests[refQuests[6]];
         profFit1.ArenaLocations?.Clear();
         profFit1.GameModes?.Clear();
-        profFit1.Conditions.AvailableForFinish!.Clear();
+        profFit1.Conditions.AvailableForFinish.Clear();
         profFit1.Conditions.AvailableForFinish.Add(new QuestCondition()
         {
             Id = new("69788d4e963f08d9140bce1c"),
@@ -1053,7 +1132,7 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
         var part6 = quests[refQuests[8]];
         part6.ArenaLocations?.Clear();
         part6.GameModes?.Clear();
-        part6.Conditions.AvailableForFinish!.Clear();
+        part6.Conditions.AvailableForFinish.Clear();
         part6.Conditions.AvailableForFinish.Add(new QuestCondition()
         {
             Id = new("6978a2bc18130b67d9156d7a"),
