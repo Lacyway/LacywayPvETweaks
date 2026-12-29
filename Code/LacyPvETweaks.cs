@@ -233,37 +233,102 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
             return;
         }
 
-        var labyrinth = customizations
-            .Where(c => c.SystemName.EndsWith("_Labyrinth"));
-        var labyrinthIds = labyrinth
-            .Select(c => c.Conditions[0].Id);
+        Dictionary<MongoId, string> localeOverrides = new();
 
-        foreach (var customization in labyrinth)
-        {
-            var condition = customization.Conditions[0];
-            condition.ConditionType = "Quest";
-            condition.AvailableAfter = 0;
-            condition.Dispersion = 0;
-            condition.GlobalQuestCounterId = "";
-            condition.Target = new(null, "67a097379f2068e74603c6ac");
-            condition.Status = [QuestStatusEnum.Success];
-        }
+        // Existing special event sets
+        CustomizationHelper.SetQuest(
+            customizations.Where(c => c.SystemName.EndsWith("_Labyrinth")),
+            "67a097379f2068e74603c6ac",
+            "Complete the task Indisputable Authority",
+            localeOverrides);
+        CustomizationHelper.SetLevel(
+            customizations.Where(c => c.SystemName.EndsWith("_Kindergarten")),
+            50,
+            localeOverrides);
 
-        var kindergarten = customizations
-            .Where(c => c.SystemName.EndsWith("_Kindergarten"));
-        var kindergartensId = kindergarten
-            .Select(c => c.Conditions[0].Id);
+        // Season 1 Kord Breach (Battle Pass / League)
+        CustomizationHelper.SetQuest(
+            customizations.Where(c => c.SystemName is "Ceiling_blackdivision" or "Floor_blackdivision" or "Wall_blackdivision_black" or "Target_BlackDivision"),
+            "5c0d4e61d09282029f53920e",
+            "Complete the task The Guide",
+            localeOverrides);
+        CustomizationHelper.SetQuest(
+            customizations.Where(c => c.SystemName is "Wall_blackdivision_red" or "Target_Wedge"),
+            "5c51aac186f77432ea65c552",
+            "Complete the task Collector",
+            localeOverrides);
+        CustomizationHelper.SetQuest(
+            customizations.Where(c => c.SystemName == "Target_Scorpion"),
+            "59ca29fb86f77445ab465c87",
+            "Complete the task The Punisher - Part 5",
+            localeOverrides);
 
-        foreach (var customization in kindergarten)
-        {
-            var condition = customization.Conditions[0];
-            condition.ConditionType = "Level";
-            condition.AvailableAfter = 0;
-            condition.Dispersion = 0;
-            condition.GlobalQuestCounterId = "";
-            condition.Value = 50;
-            condition.CompareMethod = ">=";
-        }
+        // Special event sets & boss targets
+        CustomizationHelper.SetLevel(
+            customizations.Where(c => c.SystemName.EndsWith("_Concrete")),
+            25,
+            localeOverrides);
+        CustomizationHelper.SetQuest(
+            customizations.Where(c => c.SystemName == "Target_Killa"),
+            "5d25e2e286f77444001e2e48",
+            "Complete the task The Huntsman Path - Sellout",
+            localeOverrides);
+        CustomizationHelper.SetQuest(
+            customizations.Where(c => c.SystemName == "Target_Tagilla"),
+            "60c0c018f7afb4354815096a",
+            "Complete the task The Huntsman Path - Factory Chief",
+            localeOverrides);
+        CustomizationHelper.SetQuest(
+            customizations.Where(c => c.SystemName == "Target_Knight"),
+            "626bdcc3a371ee3a7a3514c5",
+            "Complete the task Stray Dogs",
+            localeOverrides);
+        CustomizationHelper.SetQuest(
+            customizations.Where(c => c.SystemName == "Target_Zryachiy"),
+            "625d6ff5ddc94657c21a1625",
+            "Complete the task Network Provider - Part 1",
+            localeOverrides);
+        CustomizationHelper.SetHideoutArea(
+            customizations.Where(c => c.SystemName == "Target_Kryakov"),
+            HideoutAreas.ShootingRange,
+            3,
+            "Shooting Range",
+            localeOverrides);
+
+        // In-game store sets
+        CustomizationHelper.SetLevel(
+            customizations.Where(c => c.SystemName.EndsWith("_MilitaryUS")),
+            20,
+            localeOverrides);
+        CustomizationHelper.SetLevel(
+            customizations.Where(c => c.SystemName.EndsWith("_Asia")),
+            30,
+            localeOverrides);
+        CustomizationHelper.SetLevel(
+            customizations.Where(c => c.SystemName.EndsWith("_Rave")),
+            35,
+            localeOverrides);
+
+        // Pre-release & referral sets
+        CustomizationHelper.SetLevel(
+            customizations.Where(c => c.SystemName.EndsWith("_EchoOfBattle")),
+            20,
+            localeOverrides);
+        CustomizationHelper.SetLevel(
+            customizations.Where(c => c.SystemName.EndsWith("_Forgotten")),
+            25,
+            localeOverrides);
+        CustomizationHelper.SetHideoutArea(
+            customizations.Where(c => c.SystemName is "TargetAceOfSpades" or "TargetAxeman"),
+            HideoutAreas.ShootingRange,
+            2,
+            "Shooting Range",
+            localeOverrides);
+        CustomizationHelper.SetQuest(
+            customizations.Where(c => c.SystemName.EndsWith("_Referral")),
+            "5a27d2af86f7744e1115b323",
+            "Complete the task Friend From the West - Part 2",
+            localeOverrides);
 
         foreach ((var locale, var lazyLoadedValue) in globals)
         {
@@ -274,14 +339,9 @@ public sealed class LacyPvETweaks(ISptLogger<LacyPvETweaks> logger, JsonUtil jso
                     return localeData;
                 }
 
-                foreach (var conditionId in labyrinthIds)
+                foreach (var (conditionId, text) in localeOverrides)
                 {
-                    localeData[conditionId] = "Complete the task Indisputable Authority";
-                }
-
-                foreach (var conditionId in kindergartensId)
-                {
-                    localeData[conditionId] = "Reach level 50 on your PMC character";
+                    localeData[conditionId] = text;
                 }
 
                 return localeData;
